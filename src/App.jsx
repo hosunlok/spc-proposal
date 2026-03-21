@@ -4,21 +4,25 @@ import {
   ChevronRight,
   Landmark, 
   TrendingUp, 
-  Cpu, 
   ShieldCheck,
-  BookOpen,
   PieChart,
   Users,
   Target,
   FileText,
   Building,
-  Lightbulb
+  Lightbulb,
+  Calendar,
+  DollarSign,
+  CheckCircle,
+  Briefcase,
+  Database
 } from 'lucide-react';
 
 // Add: import local badge image (place the PNG at ./assets/school_badge.png)
 import badge from './assets/school_badge.png';
 
-const CollapsibleSection = ({ title, children, icon: Icon, defaultOpen = false }) => {
+
+const CollapsibleSection = ({ title, children, icon: Icon, defaultOpen = false, rightBadge = null }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   return (
     <div className="border border-slate-200 rounded-xl mb-4 bg-white overflow-hidden shadow-sm hover:shadow-md transition-shadow">
@@ -32,9 +36,16 @@ const CollapsibleSection = ({ title, children, icon: Icon, defaultOpen = false }
           </div>
           <span className="font-bold text-slate-800 text-lg">{title}</span>
         </div>
-        <ChevronDown className={`text-slate-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} size={20} />
+        <div className="flex items-center gap-4">
+          {rightBadge && (
+            <span className="hidden sm:inline-block px-3 py-1 bg-slate-100 text-slate-600 text-sm font-semibold rounded-full">
+              {rightBadge}
+            </span>
+          )}
+          <ChevronDown className={`text-slate-400 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} size={20} />
+        </div>
       </button>
-      <div className={`transition-all duration-300 ease-in-out ${isOpen ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'}`}>
+      <div className={`transition-all duration-300 ease-in-out ${isOpen ? 'max-h-[2000px] opacity-100' : 'max-h-0 opacity-0'}`}>
         <div className="p-6 pt-0 border-t border-slate-100 text-slate-600 leading-relaxed bg-slate-50/50">
           {children}
         </div>
@@ -44,7 +55,7 @@ const CollapsibleSection = ({ title, children, icon: Icon, defaultOpen = false }
 };
 
 const App = () => {
-  const [activeTab, setActiveTab] = useState('research');
+  const [activeTab, setActiveTab] = useState('proposal');
 
   return (
     <div className="min-h-screen bg-[#f4f6f8] text-slate-800 font-sans p-4 md:p-8 selection:bg-[#912424]/20">
@@ -74,18 +85,20 @@ const App = () => {
           </div>
 
           {/* Navigation Tabs */}
-          <nav className="flex bg-[#003366] text-white p-3 gap-3 overflow-x-auto">
+          <nav className="flex bg-[#003366] text-white p-2 gap-2 overflow-x-auto">
             {[
-              { id: 'research', icon: PieChart, label: 'HK Market & Ecosystem' },
-              { id: 'gap', icon: Target, label: 'Institutional Gap Analysis' },
-              { id: 'proposal', icon: FileText, label: 'Consultancy Proposal' }
+              { id: 'research', icon: PieChart, label: 'HK Ecosystem' },
+              { id: 'gap', icon: Target, label: 'Gap Analysis' },
+              { id: 'proposal', icon: FileText, label: 'Proposal' },
+              { id: 'timeline', icon: Calendar, label: 'Action Plan' },
+              { id: 'resources', icon: DollarSign, label: 'Resources & Cost' }
             ].map((tab) => (
               <button 
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 flex items-center justify-center gap-3 py-4 px-6 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${activeTab === tab.id ? 'bg-white text-[#003366] shadow-md scale-[1.02]' : 'text-blue-100 hover:bg-white/10'}`}
+                className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${activeTab === tab.id ? 'bg-white text-[#003366] shadow-md scale-[1.02]' : 'text-blue-100 hover:bg-white/10'}`}
               >
-                <tab.icon size={20} /> {tab.label}
+                <tab.icon size={18} /> {tab.label}
               </button>
             ))}
           </nav>
@@ -94,7 +107,7 @@ const App = () => {
         {/* Main Content Area */}
         <main className="bg-white rounded-b-2xl shadow-xl border border-slate-200 border-t-0 p-6 md:p-10 min-h-[700px]">
           
-          {/* TAB 1: RESEARCH */}
+          {/* TAB 1: RESEARCH (HK ECOSYSTEM) */}
           {activeTab === 'research' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
               <div className="mb-10 border-l-8 border-[#912424] pl-6 py-2">
@@ -122,7 +135,7 @@ const App = () => {
                       </p>
                       <div className="p-4 bg-red-50 rounded-lg border-l-4 border-red-400">
                         <span className="text-xs font-bold text-red-700 uppercase tracking-widest">Strategic Insight</span>
-                        <p className="text-sm text-red-900 mt-1">Consultancy services are now a recognized and fundable category under QEF "E-Learning" priority themes.</p>
+                        <p className="text-sm text-red-900 mt-1">Consultancy services are now a recognized and fundable category under QEF "E-Learning" priority themes, presenting an opportunity to secure up to $500k in bespoke project funding.</p>
                       </div>
                     </div>
                   </div>
@@ -176,30 +189,36 @@ const App = () => {
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
               <div className="mb-10 border-l-8 border-[#003366] pl-6 py-2">
                 <h3 className="text-3xl font-bold text-[#912424] mb-2 tracking-tight">The Institutional Gap</h3>
-                <p className="text-slate-500 text-lg">Why standardization fails a tradition of excellence.</p>
+                <p className="text-slate-500 text-lg">Why standard software fails a tradition of excellence.</p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
-                <div className="bg-white p-8 border border-slate-200 rounded-2xl shadow-sm">
+                <div className="bg-white p-8 border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
                   <div className="w-14 h-14 bg-red-50 text-[#912424] rounded-2xl flex items-center justify-center mb-6">
-                    <Target size={28} />
+                    <Users size={28} />
                   </div>
-                  <h4 className="font-bold text-slate-900 text-lg mb-3">Academic Rigor</h4>
-                  <p className="text-sm text-slate-600 leading-relaxed">Standard AI apps struggle with the nuanced marking rubrics of St. Paul's advanced English and Liberal Studies curricula.</p>
+                  <h4 className="font-bold text-slate-900 text-lg mb-3">Teacher Capacity & ROI</h4>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                    Change fatigue is real. Teachers need seamless integration that immediately reduces workload. The true ROI of AI lies in automating repetitive tasks—like initial draft grading and lesson plan generation—freeing up educators.
+                  </p>
                 </div>
-                <div className="bg-white p-8 border border-slate-200 rounded-2xl shadow-sm">
+                <div className="bg-white p-8 border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
                   <div className="w-14 h-14 bg-blue-50 text-[#003366] rounded-2xl flex items-center justify-center mb-6">
                     <ShieldCheck size={28} />
                   </div>
-                  <h4 className="font-bold text-slate-900 text-lg mb-3">Data Security</h4>
-                  <p className="text-sm text-slate-600 leading-relaxed">External SaaS platforms pose data sovereignty risks. Elite schools require locally controlled, private AI workflows.</p>
+                  <h4 className="font-bold text-slate-900 text-lg mb-3">Data Security & Privacy</h4>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                    Elite institutions require uncompromising data sovereignty. Public AI models train on user data. St. Paul's requires a "Walled Garden" where student data stays private and safe from training loops.
+                  </p>
                 </div>
-                <div className="bg-white p-8 border border-slate-200 rounded-2xl shadow-sm">
+                <div className="bg-white p-8 border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
                   <div className="w-14 h-14 bg-amber-50 text-[#C5A059] rounded-2xl flex items-center justify-center mb-6">
-                    <Users size={28} />
+                    <Briefcase size={28} />
                   </div>
-                  <h4 className="font-bold text-slate-900 text-lg mb-3">Change Fatigue</h4>
-                  <p className="text-sm text-slate-600 leading-relaxed">Teachers need seamless integration, not "another login." AI must reduce workload, not add to it.</p>
+                  <h4 className="font-bold text-slate-900 text-lg mb-3">Alumni & Industry Synergy</h4>
+                  <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                    Leveraging global enterprise expertise (e.g., tech integration at Citi) bridges the gap between traditional schooling and modern industry expectations, ensuring students utilize tools aligned with top-tier environments.
+                  </p>
                 </div>
               </div>
 
@@ -210,10 +229,7 @@ const App = () => {
                 <div className="relative z-10 max-w-2xl">
                   <h4 className="text-2xl font-bold mb-6 text-[#C5A059]">The Strategy: Human-Centric Orchestration</h4>
                   <p className="text-lg leading-relaxed mb-6">
-                    My consultancy prioritizes <strong>Human Capital</strong> over recurring software fees. We empower St. Paul's staff to become master orchestrators of AI.
-                  </p>
-                  <p className="text-base text-blue-100/80 leading-relaxed">
-                    By leveraging <strong>Natural Language Programming</strong> (AI-assisted rapid development), we build custom internal tools that conform to your standards—not the other way around.
+                    My consultancy prioritizes <strong>Human Capital</strong>. We empower St. Paul's staff to become master orchestrators of AI, utilizing bespoke training derived from high-level corporate frameworks.
                   </p>
                 </div>
               </div>
@@ -224,88 +240,283 @@ const App = () => {
           {activeTab === 'proposal' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
                <div className="mb-10 border-l-8 border-[#C5A059] pl-6 py-2">
-                <h3 className="text-3xl font-bold text-[#003366] mb-2 tracking-tight">Implementation Roadmap</h3>
-                <p className="text-slate-500 text-lg">A structured framework for St. Paul's College transformation.</p>
+                <h3 className="text-3xl font-bold text-[#003366] mb-2 tracking-tight">Consultancy Framework</h3>
+                <p className="text-slate-500 text-lg">A structured methodology for transforming St. Paul's College.</p>
               </div>
 
-              <div className="space-y-8">
-                
-                {/* Phase 1 */}
-                <div className="flex flex-col md:flex-row gap-8 p-8 border-2 border-slate-100 rounded-2xl bg-white shadow-sm relative group hover:border-[#912424]/30 transition-all">
+              <div className="space-y-6">
+                <div className="flex flex-col md:flex-row gap-8 p-8 border-2 border-slate-100 rounded-2xl bg-white shadow-sm hover:border-[#912424]/30 transition-all">
                   <div className="md:w-1/3">
                     <div className="inline-block px-3 py-1 bg-[#912424] text-white text-[10px] font-bold tracking-widest uppercase rounded mb-4">Phase I</div>
                     <h4 className="text-xl font-bold text-[#003366]">Pedagogical AI Literacy</h4>
-                    <p className="text-sm text-slate-500 mt-3 leading-relaxed">Upskilling faculty to use horizontal AI as a primary teaching assistant.</p>
+                    <p className="text-sm text-slate-500 mt-3 leading-relaxed">Upskilling faculty to use horizontal AI as a primary teaching assistant to reduce burnout and administrative drag.</p>
                   </div>
                   <div className="md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="flex gap-3 items-start">
-                      <div className="p-1 rounded-full bg-red-100 text-[#912424] mt-1"><ChevronRight size={14} /></div>
-                      <span className="text-sm text-slate-700 italic">Advanced Prompt Engineering for DSE Grading</span>
-                    </div>
-                    <div className="flex gap-3 items-start">
-                      <div className="p-1 rounded-full bg-red-100 text-[#912424] mt-1"><ChevronRight size={14} /></div>
-                      <span className="text-sm text-slate-700 italic">Lesson Plan Generation & SCA Automation</span>
-                    </div>
-                    <div className="flex gap-3 items-start">
-                      <div className="p-1 rounded-full bg-red-100 text-[#912424] mt-1"><ChevronRight size={14} /></div>
-                      <span className="text-sm text-slate-700 italic">Administrative Relief via AI Workflows</span>
-                    </div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-red-100 text-[#912424] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Advanced Prompt Engineering for DSE Grading</span></div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-red-100 text-[#912424] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Lesson Plan Generation & SCA Automation</span></div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-red-100 text-[#912424] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Administrative Relief via AI Workflows</span></div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-red-100 text-[#912424] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Identifying Department AI Champions</span></div>
                   </div>
                 </div>
 
-                {/* Phase 2 */}
-                <div className="flex flex-col md:flex-row gap-8 p-8 border-2 border-slate-100 rounded-2xl bg-white shadow-sm relative group hover:border-[#003366]/30 transition-all">
+                <div className="flex flex-col md:flex-row gap-8 p-8 border-2 border-slate-100 rounded-2xl bg-white shadow-sm hover:border-[#003366]/30 transition-all">
                   <div className="md:w-1/3">
                     <div className="inline-block px-3 py-1 bg-[#003366] text-white text-[10px] font-bold tracking-widest uppercase rounded mb-4">Phase II</div>
                     <h4 className="text-xl font-bold text-[#003366]">Custom Digital Architecture</h4>
                     <p className="text-sm text-slate-500 mt-3 leading-relaxed">Developing school-specific tools using Natural Language Programming environments.</p>
                   </div>
                   <div className="md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="flex gap-3 items-start">
-                      <div className="p-1 rounded-full bg-blue-100 text-[#003366] mt-1"><ChevronRight size={14} /></div>
-                      <span className="text-sm text-slate-700 italic">Proprietary "St. Paul's" Curriculum Chatbots</span>
-                    </div>
-                    <div className="flex gap-3 items-start">
-                      <div className="p-1 rounded-full bg-blue-100 text-[#003366] mt-1"><ChevronRight size={14} /></div>
-                      <span className="text-sm text-slate-700 italic">Internal Formative Assessment Dashboards</span>
-                    </div>
-                    <div className="flex gap-3 items-start">
-                      <div className="p-1 rounded-full bg-blue-100 text-[#003366] mt-1"><ChevronRight size={14} /></div>
-                      <span className="text-sm text-slate-700 italic">Rapid App Prototyping for STEM Competitions</span>
-                    </div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-blue-100 text-[#003366] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Proprietary "St. Paul's" Curriculum Chatbots</span></div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-blue-100 text-[#003366] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Internal Formative Assessment Dashboards</span></div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-blue-100 text-[#003366] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Custom Web-Apps for STEM Education</span></div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-blue-100 text-[#003366] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Integration with Existing LMS Frameworks</span></div>
                   </div>
                 </div>
 
-                {/* Phase 3 */}
-                <div className="flex flex-col md:flex-row gap-8 p-8 border-2 border-slate-100 rounded-2xl bg-white shadow-sm relative group hover:border-[#C5A059]/30 transition-all">
+                <div className="flex flex-col md:flex-row gap-8 p-8 border-2 border-slate-100 rounded-2xl bg-white shadow-sm hover:border-[#C5A059]/30 transition-all">
                   <div className="md:w-1/3">
                     <div className="inline-block px-3 py-1 bg-[#C5A059] text-white text-[10px] font-bold tracking-widest uppercase rounded mb-4">Phase III</div>
                     <h4 className="text-xl font-bold text-[#003366]">Institutional Integrity</h4>
-                    <p className="text-sm text-slate-500 mt-3 leading-relaxed">Formalizing policies and future-proofing the student body.</p>
+                    <p className="text-sm text-slate-500 mt-3 leading-relaxed">Formalizing policies and future-proofing the student body against academic dishonesty.</p>
                   </div>
                   <div className="md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="flex gap-3 items-start">
-                      <div className="p-1 rounded-full bg-amber-100 text-[#C5A059] mt-1"><ChevronRight size={14} /></div>
-                      <span className="text-sm text-slate-700 italic">Institutional AI Ethics & Academic Integrity Charter</span>
-                    </div>
-                    <div className="flex gap-3 items-start">
-                      <div className="p-1 rounded-full bg-amber-100 text-[#C5A059] mt-1"><ChevronRight size={14} /></div>
-                      <span className="text-sm text-slate-700 italic">Parental Seminars on AI Safety & Careers</span>
-                    </div>
-                    <div className="flex gap-3 items-start">
-                      <div className="p-1 rounded-full bg-amber-100 text-[#C5A059] mt-1"><ChevronRight size={14} /></div>
-                      <span className="text-sm text-slate-700 italic">Computational Logic Curriculum Design</span>
-                    </div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-amber-100 text-[#C5A059] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Institutional AI Ethics Charter Drafting</span></div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-amber-100 text-[#C5A059] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Academic Assessment Policy Revisions</span></div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-amber-100 text-[#C5A059] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Parental Seminars on AI Safety & Careers</span></div>
+                    <div className="flex gap-3 items-start"><div className="p-1 rounded-full bg-amber-100 text-[#C5A059] mt-1"><ChevronRight size={14} /></div><span className="text-sm text-slate-700">Student AI Ambassadors Program Setup</span></div>
                   </div>
                 </div>
-
               </div>
-              
-              <div className="mt-12 text-center">
-                <button className="bg-[#912424] hover:bg-[#7a1e1e] text-white px-10 py-5 rounded-2xl font-bold text-lg transition-all shadow-2xl shadow-red-900/20 flex items-center gap-3 mx-auto">
-                  <FileText size={24} />
-                  GENERATE EXECUTIVE BRIEF
-                </button>
+            </div>
+          )}
+
+          {/* TAB 4: TIMELINE & ACTION PLAN */}
+          {activeTab === 'timeline' && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+               <div className="mb-8 border-l-8 border-[#003366] pl-6 py-2 flex justify-between items-start">
+                <div>
+                  <h3 className="text-3xl font-bold text-[#003366] mb-2 tracking-tight">Timeline & Action Plan</h3>
+                  <p className="text-slate-500 text-lg">Detailed phased rollout with a focus on immediate execution.</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <CollapsibleSection title="Month 1: Sandbox Pilot & Infrastructure" icon={Database} defaultOpen={true} rightBadge="$12,400 HKD">
+                  <div className="mb-4 text-sm text-slate-700 font-semibold bg-blue-50 p-3 rounded-lg border-l-4 border-blue-600">
+                    Focus: Establish secure infrastructure, register licenses, and onboard pilot groups.
+                  </div>
+                  <ul className="space-y-3 mt-4">
+                    <li className="flex items-start gap-3">
+                      <CheckCircle size={18} className="text-green-600 mt-0.5" />
+                      <div>
+                        <span className="font-bold text-slate-800 text-sm">Action: Setup Google Education Workspace</span>
+                        <p className="text-sm text-slate-600">Register SPC for Education licenses; architect the "Walled Garden" permissions to secure data.</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <CheckCircle size={18} className="text-green-600 mt-0.5" />
+                      <div>
+                        <span className="font-bold text-slate-800 text-sm">Action: Pilot Group Selection</span>
+                        <p className="text-sm text-slate-600">Identify two distinct pilot groups: Admin Staff (for workflow automation) and Teaching Staff (for curriculum planning).</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <CheckCircle size={18} className="text-green-600 mt-0.5" />
+                      <div>
+                        <span className="font-bold text-slate-800 text-sm">Deliverable: Initial Sandbox Workshop</span>
+                        <p className="text-sm text-slate-600">Conduct first intensive training for the 10-person pilot group. Establish initial baselines.</p>
+                      </div>
+                    </li>
+                  </ul>
+                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500">
+                    <span>10 Licenses @ $240/mo ($2,400)</span>
+                    <span>Setup & Initial Workshop Fee: $10,000</span>
+                  </div>
+                </CollapsibleSection>
+
+                <CollapsibleSection title="Month 2: Department Champions" icon={Users} rightBadge="$11,000 HKD">
+                  <div className="mb-4 text-sm text-slate-700 font-semibold bg-amber-50 p-3 rounded-lg border-l-4 border-[#C5A059]">
+                    Focus: Expand access to department heads to build prompt libraries and internal SOPs.
+                  </div>
+                  <ul className="space-y-3 mt-4">
+                    <li className="flex items-start gap-3">
+                      <ChevronRight size={18} className="text-[#C5A059] mt-0.5" />
+                      <div>
+                        <span className="font-bold text-slate-800 text-sm">Action: Develop Prompt Libraries</span>
+                        <p className="text-sm text-slate-600">Pilot group codifies successful AI workflows specific to St. Paul's curriculum standards into a shared internal directory.</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <ChevronRight size={18} className="text-[#C5A059] mt-0.5" />
+                      <div>
+                        <span className="font-bold text-slate-800 text-sm">Deliverable: Capacity Workshop II</span>
+                        <p className="text-sm text-slate-600">Train new 15 department champions (total 25 active licenses). Focus shifts to peer-to-peer mentoring.</p>
+                      </div>
+                    </li>
+                  </ul>
+                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500">
+                    <span>25 Licenses @ $240/mo ($6,000)</span>
+                    <span>Workshop Fee: $5,000</span>
+                  </div>
+                </CollapsibleSection>
+
+                <CollapsibleSection title="Months 3-4: Faculty Integration" icon={TrendingUp} rightBadge="$34,000 HKD">
+                  <div className="mb-4 text-sm text-slate-700 font-semibold bg-slate-100 p-3 rounded-lg border-l-4 border-slate-500">
+                    Focus: Broad rollout to early-adopter faculty and establishing IT steering framework.
+                  </div>
+                  <ul className="space-y-3 mt-4">
+                    <li className="flex items-start gap-3">
+                      <ChevronRight size={18} className="text-slate-500 mt-0.5" />
+                      <div>
+                        <span className="font-bold text-slate-800 text-sm">Action: IT Steering & Assessment Policy</span>
+                        <p className="text-sm text-slate-600">Formulate and draft revised academic integrity policies for student AI usage ahead of full deployment.</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <ChevronRight size={18} className="text-slate-500 mt-0.5" />
+                      <div>
+                        <span className="font-bold text-slate-800 text-sm">Deliverable: Capacity Workshop III</span>
+                        <p className="text-sm text-slate-600">Onboarding an additional 25 faculty members (total 50 active licenses) across 2 months.</p>
+                      </div>
+                    </li>
+                  </ul>
+                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500">
+                    <span>50 Licenses x 2 months ($24,000)</span>
+                    <span>Workshop Fee: $10,000</span>
+                  </div>
+                </CollapsibleSection>
+
+                <CollapsibleSection title="Months 5-6: Full Deployment & Handover" icon={CheckCircle} rightBadge="$58,000 HKD">
+                  <div className="mb-4 text-sm text-slate-700 font-semibold bg-green-50 p-3 rounded-lg border-l-4 border-green-600">
+                    Focus: 100% staff utilization, KPI reporting, and self-sustaining handover.
+                  </div>
+                  <ul className="space-y-3 mt-4">
+                    <li className="flex items-start gap-3">
+                      <ChevronRight size={18} className="text-green-600 mt-0.5" />
+                      <div>
+                        <span className="font-bold text-slate-800 text-sm">Action: QEF Reporting Framework</span>
+                        <p className="text-sm text-slate-600">Compile usage metrics, ROI data, and efficiency case studies for comprehensive QEF compliance and audit.</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <ChevronRight size={18} className="text-green-600 mt-0.5" />
+                      <div>
+                        <span className="font-bold text-slate-800 text-sm">Deliverable: Final Workshop & Handover</span>
+                        <p className="text-sm text-slate-600">All 100 staff onboarded. Institutional AI playbook formalized and delivered to Administration.</p>
+                      </div>
+                    </li>
+                  </ul>
+                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500">
+                    <span>100 Licenses x 2 months ($48,000)</span>
+                    <span>QEF Reporting / Handover Fee: $10,000</span>
+                  </div>
+                </CollapsibleSection>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: RESOURCES & COST */}
+          {activeTab === 'resources' && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <div className="mb-10 border-l-8 border-green-600 pl-6 py-2">
+                <h3 className="text-3xl font-bold text-[#003366] mb-2 tracking-tight">Resources & Cost Analysis</h3>
+                <p className="text-slate-500 text-lg">Financial breakdown tailored for QEF funding optimization.</p>
+              </div>
+
+              {/* License Strategy Box */}
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 mb-8">
+                <h4 className="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2">
+                  <ShieldCheck className="text-green-600" /> Proposed License Architecture
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="bg-white p-4 rounded-xl border-l-4 border-[#003366] shadow-sm">
+                    <div className="text-xl font-bold text-[#003366] mb-1">100 Premium Licenses</div>
+                    <div className="text-xs text-slate-500 uppercase tracking-wider mb-2">Teachers, Staff & IT Lab</div>
+                    <p className="text-sm text-slate-600">Enterprise-grade generative AI with strict data privacy walls. Required for curriculum development and automated grading. Costs estimated at $240 HKD per user/month.</p>
+                  </div>
+                  <div className="bg-white p-4 rounded-xl border-l-4 border-slate-300 shadow-sm opacity-90">
+                    <div className="text-xl font-bold text-slate-700 mb-1">1,200 Free Licenses</div>
+                    <div className="text-xs text-slate-500 uppercase tracking-wider mb-2">Student Body</div>
+                    <p className="text-sm text-slate-600">Standard Google Workspace for Education Fundamentals. Safe-search enabled, foundation cloud tools, no premium generative AI cost incurred.</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Cost Table */}
+              <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-sm mb-8">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-[#003366] text-white">
+                      <th className="p-4 text-sm font-semibold">Deliverable / Item</th>
+                      <th className="p-4 text-sm font-semibold">Category</th>
+                      <th className="p-4 text-sm font-semibold text-right">Cost (HKD)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white">
+                    {/* Consultancy Fees */}
+                    <tr className="border-b border-slate-100 bg-amber-50/30">
+                      <td className="p-4">
+                        <span className="font-bold text-slate-800 block">Strategy Formulation & Roadmap</span>
+                        <span className="text-xs text-slate-500">Vendor negotiation & high-level design based on corporate enterprise expertise.</span>
+                      </td>
+                      <td className="p-4 text-sm text-slate-600">Pro-Bono</td>
+                      <td className="p-4 text-right font-bold text-green-600">Valued @ $40,000</td>
+                    </tr>
+                    
+                    <tr className="border-b border-slate-100">
+                      <td className="p-4">
+                        <span className="font-bold text-slate-800 block">Initial Setup & IT Architecture</span>
+                        <span className="text-xs text-slate-500">Walled garden configuration and Month 1 pilot sandbox setup.</span>
+                      </td>
+                      <td className="p-4 text-sm text-slate-600">Implementation</td>
+                      <td className="p-4 text-right text-slate-800">$10,000</td>
+                    </tr>
+
+                    <tr className="border-b border-slate-100">
+                      <td className="p-4">
+                        <span className="font-bold text-slate-800 block">Capacity Building Workshops (x3)</span>
+                        <span className="text-xs text-slate-500">Expert-led training rolling out across Months 2 to 4.</span>
+                      </td>
+                      <td className="p-4 text-sm text-slate-600">Consultancy</td>
+                      <td className="p-4 text-right text-slate-800">$15,000</td>
+                    </tr>
+
+                    <tr className="border-b border-slate-100">
+                      <td className="p-4">
+                        <span className="font-bold text-slate-800 block">QEF / KPI Reporting & Handover</span>
+                        <span className="text-xs text-slate-500">Implementation analytics and compliance documentation in Month 6.</span>
+                      </td>
+                      <td className="p-4 text-sm text-slate-600">Consultancy</td>
+                      <td className="p-4 text-right text-slate-800">$10,000</td>
+                    </tr>
+                    
+                    {/* Software Licenses */}
+                    <tr className="border-b border-slate-100">
+                      <td className="p-4">
+                        <span className="font-bold text-slate-800 block">Gemini Enterprise Licenses (Scaled Rollout)</span>
+                        <span className="text-xs text-slate-500">M1: $2.4k | M2: $6k | M3-4: $24k | M5-6: $48k</span>
+                      </td>
+                      <td className="p-4 text-sm text-slate-600">SaaS (6 Months)</td>
+                      <td className="p-4 text-right text-slate-800">$80,400</td>
+                    </tr>
+
+                    {/* Total */}
+                    <tr className="bg-slate-50 border-b-2 border-slate-200">
+                      <td className="p-4 font-bold text-[#003366] text-right" colSpan="2">6-Month Baseline Total:</td>
+                      <td className="p-4 text-right font-bold text-xl text-[#912424]">$115,400</td>
+                    </tr>
+
+                    {/* Optional */}
+                    <tr className="bg-slate-50/50">
+                      <td className="p-4 border-l-4 border-[#C5A059]">
+                        <span className="font-bold text-slate-800 block">Custom AI Education Web-App</span>
+                        <span className="text-xs text-slate-500">Optional Phase II bespoke development for STEM / Internal Tools.</span>
+                      </td>
+                      <td className="p-4 text-sm text-slate-600 italic">Optional Add-on</td>
+                      <td className="p-4 text-right text-slate-500 italic">+$40,000</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
@@ -319,7 +530,7 @@ const App = () => {
             <span className="text-xs font-semibold uppercase tracking-widest">St. Paul's College AI Strategy | 2024</span>
           </div>
           <div className="text-[10px] text-slate-400 font-mono">
-            REF: CONSULTANCY_PROPOSAL_SPC_V2.0
+            REF: CONSULTANCY_PROPOSAL_SPC_V3.3
           </div>
         </footer>
       </div>
