@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ChevronDown,
   ChevronRight,
@@ -15,12 +15,71 @@ import {
   DollarSign,
   CheckCircle,
   Briefcase,
-  Database
+  Database,
+  Lock,
+  ShoppingCart,
+  Calculator
 } from 'lucide-react';
 
-// Add: import local badge image (place the PNG at ./assets/school_badge.png)
+// Import badge image from assets
 import badge from './assets/school_badge.png';
 
+// Custom SVG Component for the College Crest
+const CollegeCrest = ({ className }) => (
+  <svg viewBox="0 0 100 100" className={className}>
+    <circle cx="50" cy="50" r="48" fill="none" stroke="#003366" strokeWidth="2"/>
+    <path d="M50 15 L85 35 V70 L50 90 L15 70 V35 Z" fill="#912424" />
+    <path d="M35 45 H65 M35 55 H65 M35 65 H55" stroke="#C5A059" strokeWidth="3" strokeLinecap="round" />
+    <path d="M50 25 V40" stroke="#C5A059" strokeWidth="2" />
+    <text x="50" y="82" textAnchor="middle" fill="white" fontSize="8" fontWeight="bold" fontFamily="serif">EST. 1851</text>
+  </svg>
+);
+
+// Custom SVG Donut Chart for the Calculator
+const DonutChart = ({ staffCost, studentCost }) => {
+  const total = staffCost + studentCost || 1; // Prevent division by zero
+  const staffPct = (staffCost / total) * 100;
+  const studentPct = (studentCost / total) * 100;
+  
+  // SVG circle circumference formula: 2 * pi * r
+  // For r=15.9155, circumference is exactly 100
+  const r = 15.9155;
+  const circumference = 100;
+  
+  const staffDash = `${staffPct} ${circumference - staffPct}`;
+  const studentDash = `${studentPct} ${circumference - studentPct}`;
+
+  return (
+    <div className="relative w-48 h-48 mx-auto">
+      <svg viewBox="0 0 40 40" className="w-full h-full -rotate-90">
+        {/* Background ring */}
+        <circle cx="20" cy="20" r={r} fill="transparent" stroke="#f1f5f9" strokeWidth="6" />
+        
+        {/* Staff Ring */}
+        {staffCost > 0 && (
+          <circle 
+            cx="20" cy="20" r={r} fill="transparent" stroke="#003366" strokeWidth="6"
+            strokeDasharray={staffDash} strokeDashoffset="0"
+            className="transition-all duration-500 ease-in-out"
+          />
+        )}
+        
+        {/* Student Ring */}
+        {studentCost > 0 && (
+          <circle 
+            cx="20" cy="20" r={r} fill="transparent" stroke="#912424" strokeWidth="6"
+            strokeDasharray={studentDash} strokeDashoffset={-staffPct}
+            className="transition-all duration-500 ease-in-out"
+          />
+        )}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Total HKD</span>
+        <span className="text-lg font-bold text-[#003366]">${(staffCost + studentCost).toLocaleString()}</span>
+      </div>
+    </div>
+  );
+};
 
 const CollapsibleSection = ({ title, children, icon: Icon, defaultOpen = false, rightBadge = null }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -55,19 +114,26 @@ const CollapsibleSection = ({ title, children, icon: Icon, defaultOpen = false, 
 };
 
 const App = () => {
-  const [activeTab, setActiveTab] = useState('proposal');
+  const [activeTab, setActiveTab] = useState('research');
+
+  // Budget Calculator State
+  const [calcTier, setCalcTier] = useState('std');
+  const [staffCount, setStaffCount] = useState(50);
+  const [studentCount, setStudentCount] = useState(0);
+  
+  const PRICING = { std: 156, prm: 375 }; // HKD per year based on new research
 
   return (
     <div className="min-h-screen bg-[#f4f6f8] text-slate-800 font-sans p-4 md:p-8 selection:bg-[#912424]/20">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         
         {/* Executive Header */}
         <div className="bg-white rounded-t-2xl shadow-xl border border-slate-200 overflow-hidden mb-0">
           <div className="p-8 md:p-12 flex flex-col md:flex-row items-center gap-8 border-b-8 border-[#003366]">
             <div className="w-40 h-40 flex-shrink-0 flex items-center justify-center bg-white rounded-full border-4 border-slate-100 shadow-inner overflow-hidden">
-              <img 
+              <img
                 src={badge}
-                alt="St. Paul's College Crest" 
+                alt="St. Paul's College Crest"
                 className="w-full h-full object-contain p-2"
               />
             </div>
@@ -79,29 +145,34 @@ const App = () => {
                 AI Integration & Digital Transformation Strategy
               </h2>
               <p className="text-slate-500 max-w-2xl text-sm md:text-base leading-relaxed">
-                A strategic consultative framework designed to align global AI advancements with the academic rigor, tradition, and administrative excellence of St. Paul's College.
+                A comprehensive strategic framework aligning global AI advancements with the academic rigor, data sovereignty, and administrative excellence of St. Paul's College.
               </p>
             </div>
           </div>
 
-          {/* Navigation Tabs */}
-          <nav className="flex bg-[#003366] text-white p-2 gap-2 overflow-x-auto">
-            {[
-              { id: 'research', icon: PieChart, label: 'HK Ecosystem' },
-              { id: 'gap', icon: Target, label: 'Gap Analysis' },
-              { id: 'proposal', icon: FileText, label: 'Proposal' },
-              { id: 'timeline', icon: Calendar, label: 'Action Plan' },
-              { id: 'resources', icon: DollarSign, label: 'Resources & Cost' }
-            ].map((tab) => (
-              <button 
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${activeTab === tab.id ? 'bg-white text-[#003366] shadow-md scale-[1.02]' : 'text-blue-100 hover:bg-white/10'}`}
-              >
-                <tab.icon size={18} /> {tab.label}
-              </button>
-            ))}
-          </nav>
+          {/* Navigation Tabs - Expanded to 8 Items */}
+          <div className="bg-[#003366] overflow-hidden">
+            <nav className="flex text-white p-2 gap-2 overflow-x-auto scrollbar-hide snap-x">
+              {[
+                { id: 'research', icon: PieChart, label: 'HK Ecosystem' },
+                { id: 'gap', icon: Target, label: 'Gap Analysis' },
+                { id: 'strategic', icon: Lock, label: 'Strategic Case' },
+                { id: 'proposal', icon: FileText, label: 'Proposal' },
+                { id: 'timeline', icon: Calendar, label: 'Action Plan' },
+                { id: 'acquisition', icon: ShoppingCart, label: 'Acquisition Guide' },
+                { id: 'resources', icon: DollarSign, label: 'Resources' },
+                { id: 'calculator', icon: Calculator, label: 'Budget Modeler' }
+              ].map((tab) => (
+                <button 
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex-1 min-w-[160px] snap-start flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${activeTab === tab.id ? 'bg-white text-[#003366] shadow-md scale-[1.02]' : 'text-blue-100 hover:bg-white/10'}`}
+                >
+                  <tab.icon size={16} /> {tab.label}
+                </button>
+              ))}
+            </nav>
+          </div>
         </div>
 
         {/* Main Content Area */}
@@ -236,7 +307,82 @@ const App = () => {
             </div>
           )}
 
-          {/* TAB 3: PROPOSAL */}
+          {/* TAB 3: STRATEGIC CASE (New Integration) */}
+          {activeTab === 'strategic' && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <div className="mb-10 border-l-8 border-[#912424] pl-6 py-2">
+                <h3 className="text-3xl font-bold text-[#003366] mb-2 tracking-tight">The Value Proposition</h3>
+                <p className="text-slate-500 text-lg">Why Invest Over the Free Tier? The Case for Institutional Sovereignty.</p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div className="lg:col-span-7">
+                  <p className="text-slate-600 mb-6 leading-relaxed">
+                    The primary distinction for St. Paul's College is <strong>Institutional Sovereignty</strong>. While the free tier is suitable for personal use, it fundamentally lacks the data protection, ecosystem integration, and administrative controls required for an academic environment.
+                  </p>
+
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm mb-6">
+                    <table className="w-full text-left border-collapse">
+                      <thead className="bg-slate-50 border-b border-slate-200">
+                        <tr>
+                          <th className="px-6 py-4 text-xs font-bold uppercase tracking-widest text-[#003366]">Feature Group</th>
+                          <th className="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Gemini (Free)</th>
+                          <th className="px-6 py-4 text-xs font-bold text-[#912424] uppercase tracking-widest">Gemini Education</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 text-sm">
+                        <tr>
+                          <td className="px-6 py-4 font-bold text-slate-800">Data Privacy</td>
+                          <td className="px-6 py-4 text-slate-500">Models trained on prompts</td>
+                          <td className="px-6 py-4 font-semibold text-emerald-700 bg-emerald-50/50 flex items-center gap-2"><Lock size={16}/> No Model Training</td>
+                        </tr>
+                        <tr>
+                          <td className="px-6 py-4 font-bold text-slate-800">Workspace Ecosystem</td>
+                          <td className="px-6 py-4 text-slate-500">Web App Only</td>
+                          <td className="px-6 py-4 text-slate-700">Embedded in Docs, Slides, Sheets, Gmail</td>
+                        </tr>
+                        <tr>
+                          <td className="px-6 py-4 font-bold text-slate-800">Admin Controls</td>
+                          <td className="px-6 py-4 text-slate-500">None</td>
+                          <td className="px-6 py-4 text-slate-700">OU-based access management</td>
+                        </tr>
+                        <tr>
+                          <td className="px-6 py-4 font-bold text-slate-800">Privacy Protection</td>
+                          <td className="px-6 py-4 text-slate-500">Consumer Terms</td>
+                          <td className="px-6 py-4 text-slate-700">GDPR / PDPO (HK) Ready</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 space-y-6">
+                  <div className="p-6 border border-slate-200 rounded-xl bg-white border-l-4 border-l-[#912424] shadow-sm">
+                    <h4 className="font-bold text-[#003366] text-lg mb-2">Student Benefits ({'>'}18 / Form 6)</h4>
+                    <p className="text-sm text-slate-600 mb-4">Provides a secure, school-sanctioned AI interface. Prevents academic misconduct through transparent institutional logs and policy controls.</p>
+                    <ul className="text-sm space-y-2 text-slate-600">
+                      <li className="flex items-center gap-2"><CheckCircle size={14} className="text-[#912424]" /> Guided research assistance</li>
+                      <li className="flex items-center gap-2"><CheckCircle size={14} className="text-[#912424]" /> Advanced coding support (Python/C++)</li>
+                      <li className="flex items-center gap-2"><CheckCircle size={14} className="text-[#912424]" /> Writing feedback without plagiarism</li>
+                    </ul>
+                  </div>
+
+                  <div className="p-6 rounded-xl bg-[#003366] text-white shadow-md">
+                    <h4 className="font-bold text-white text-lg mb-2">Faculty Benefits</h4>
+                    <p className="text-sm text-blue-100 mb-4">Dramatically reduces administrative burden, allowing teachers to focus entirely on student engagement and pedagogy.</p>
+                    <div className="grid grid-cols-2 gap-2 text-[10px] uppercase font-bold tracking-widest">
+                      <div className="p-3 bg-white/10 rounded-lg text-center border border-white/5">Lesson Planning</div>
+                      <div className="p-3 bg-white/10 rounded-lg text-center border border-white/5">Rubric Generation</div>
+                      <div className="p-3 bg-white/10 rounded-lg text-center border border-white/5">Email Drafting</div>
+                      <div className="p-3 bg-white/10 rounded-lg text-center border border-white/5">Data Analysis</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: PROPOSAL */}
           {activeTab === 'proposal' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
                <div className="mb-10 border-l-8 border-[#C5A059] pl-6 py-2">
@@ -290,18 +436,18 @@ const App = () => {
             </div>
           )}
 
-          {/* TAB 4: TIMELINE & ACTION PLAN */}
+          {/* TAB 5: TIMELINE & ACTION PLAN */}
           {activeTab === 'timeline' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
                <div className="mb-8 border-l-8 border-[#003366] pl-6 py-2 flex justify-between items-start">
                 <div>
                   <h3 className="text-3xl font-bold text-[#003366] mb-2 tracking-tight">Timeline & Action Plan</h3>
-                  <p className="text-slate-500 text-lg">Detailed phased rollout with a focus on immediate execution.</p>
+                  <p className="text-slate-500 text-lg">Detailed phased rollout prioritizing capability adoption over rapid software deployment.</p>
                 </div>
               </div>
 
               <div className="space-y-4">
-                <CollapsibleSection title="Month 1: Sandbox Pilot & Infrastructure" icon={Database} defaultOpen={true} rightBadge="$12,400 HKD">
+                <CollapsibleSection title="Month 1: Sandbox Pilot & Infrastructure" icon={Database} defaultOpen={true} rightBadge="Setup Phase">
                   <div className="mb-4 text-sm text-slate-700 font-semibold bg-blue-50 p-3 rounded-lg border-l-4 border-blue-600">
                     Focus: Establish secure infrastructure, register licenses, and onboard pilot groups.
                   </div>
@@ -328,13 +474,13 @@ const App = () => {
                       </div>
                     </li>
                   </ul>
-                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500">
-                    <span>10 Licenses @ $240/mo ($2,400)</span>
-                    <span>Setup & Initial Workshop Fee: $10,000</span>
+                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500 font-medium">
+                    <span>10 Premium Licenses ($375/yr) = $3,750 HKD Annual Block</span>
+                    <span>Setup & Initial Workshop Fee: $10,000 HKD</span>
                   </div>
                 </CollapsibleSection>
 
-                <CollapsibleSection title="Month 2: Department Champions" icon={Users} rightBadge="$11,000 HKD">
+                <CollapsibleSection title="Month 2: Department Champions" icon={Users} rightBadge="Expansion Phase">
                   <div className="mb-4 text-sm text-slate-700 font-semibold bg-amber-50 p-3 rounded-lg border-l-4 border-[#C5A059]">
                     Focus: Expand access to department heads to build prompt libraries and internal SOPs.
                   </div>
@@ -354,13 +500,13 @@ const App = () => {
                       </div>
                     </li>
                   </ul>
-                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500">
-                    <span>25 Licenses @ $240/mo ($6,000)</span>
-                    <span>Workshop Fee: $5,000</span>
+                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500 font-medium">
+                    <span>25 Premium Licenses ($375/yr) = $9,375 HKD Annual Block</span>
+                    <span>Workshop Fee: $5,000 HKD</span>
                   </div>
                 </CollapsibleSection>
 
-                <CollapsibleSection title="Months 3-4: Faculty Integration" icon={TrendingUp} rightBadge="$34,000 HKD">
+                <CollapsibleSection title="Months 3-4: Faculty Integration" icon={TrendingUp} rightBadge="Rollout Phase">
                   <div className="mb-4 text-sm text-slate-700 font-semibold bg-slate-100 p-3 rounded-lg border-l-4 border-slate-500">
                     Focus: Broad rollout to early-adopter faculty and establishing IT steering framework.
                   </div>
@@ -380,13 +526,13 @@ const App = () => {
                       </div>
                     </li>
                   </ul>
-                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500">
-                    <span>50 Licenses x 2 months ($24,000)</span>
-                    <span>Workshop Fee: $10,000</span>
+                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500 font-medium">
+                    <span>50 Premium Licenses ($375/yr) = $18,750 HKD Annual Block</span>
+                    <span>Workshop Fee: $10,000 HKD</span>
                   </div>
                 </CollapsibleSection>
 
-                <CollapsibleSection title="Months 5-6: Full Deployment & Handover" icon={CheckCircle} rightBadge="$58,000 HKD">
+                <CollapsibleSection title="Months 5-6: Full Deployment & Handover" icon={CheckCircle} rightBadge="Completion Phase">
                   <div className="mb-4 text-sm text-slate-700 font-semibold bg-green-50 p-3 rounded-lg border-l-4 border-green-600">
                     Focus: 100% staff utilization, KPI reporting, and self-sustaining handover.
                   </div>
@@ -406,21 +552,78 @@ const App = () => {
                       </div>
                     </li>
                   </ul>
-                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500">
-                    <span>100 Licenses x 2 months ($48,000)</span>
-                    <span>QEF Reporting / Handover Fee: $10,000</span>
+                  <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between text-xs text-slate-500 font-medium">
+                    <span>100 Premium Licenses ($375/yr) = $37,500 HKD Annual Run-Rate</span>
+                    <span>QEF Reporting / Handover Fee: $10,000 HKD</span>
                   </div>
                 </CollapsibleSection>
               </div>
             </div>
           )}
 
-          {/* TAB 5: RESOURCES & COST */}
+          {/* TAB 6: ACQUISITION GUIDE (New Integration) */}
+          {activeTab === 'acquisition' && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <div className="mb-10 border-l-8 border-[#003366] pl-6 py-2">
+                <h3 className="text-3xl font-bold text-[#003366] mb-2 tracking-tight">Step-by-Step Acquisition Guide</h3>
+                <p className="text-slate-500 text-lg">Clear procedural steps for IT administration and governance procurement.</p>
+              </div>
+
+              <div className="max-w-4xl mx-auto py-8">
+                <div className="relative space-y-8">
+                  {/* Vertical Line */}
+                  <div className="absolute left-6 md:left-1/2 top-4 bottom-4 w-px bg-slate-200 -translate-x-1/2 hidden md:block"></div>
+
+                  {/* Step 1 */}
+                  <div className="relative flex flex-col md:flex-row items-center md:justify-between group">
+                    <div className="md:w-[45%] mb-4 md:mb-0 bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-[#912424] transition-colors z-10 relative">
+                      <h4 className="font-bold text-[#003366] text-lg">1. Domain Verification</h4>
+                      <p className="text-sm text-slate-600 mt-2">Log into the Google Admin Console. Verify that <strong>stpauls.edu.hk</strong> is currently in the 'Education Fundamentals' tier. Any upgrade requires this verified foundation.</p>
+                    </div>
+                    <div className="w-10 h-10 rounded-full bg-[#003366] text-white font-bold text-lg flex items-center justify-center z-10 shadow-lg hidden md:flex border-4 border-white">1</div>
+                    <div className="md:w-[45%]"></div>
+                  </div>
+
+                  {/* Step 2 */}
+                  <div className="relative flex flex-col md:flex-row items-center md:justify-between group">
+                    <div className="md:w-[45%] order-last md:order-first"></div>
+                    <div className="w-10 h-10 rounded-full bg-[#003366] text-white font-bold text-lg flex items-center justify-center z-10 shadow-lg hidden md:flex border-4 border-white">2</div>
+                    <div className="md:w-[45%] mb-4 md:mb-0 bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-[#912424] transition-colors z-10 relative">
+                      <h4 className="font-bold text-[#003366] text-lg">2. Tier Selection</h4>
+                      <p className="text-sm text-slate-600 mt-2">Choose between <strong>Standard ($156/yr)</strong> and <strong>Premium ($375/yr)</strong>. We recommend Premium for staff due to advanced DLP, security features, and higher usage limits.</p>
+                    </div>
+                  </div>
+
+                  {/* Step 3 */}
+                  <div className="relative flex flex-col md:flex-row items-center md:justify-between group">
+                    <div className="md:w-[45%] mb-4 md:mb-0 bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-[#912424] transition-colors z-10 relative">
+                      <h4 className="font-bold text-[#003366] text-lg">3. Partner Engagement</h4>
+                      <p className="text-sm text-slate-600 mt-2">Contact local HK partners (e.g., Master Concept). Request a <strong>Pro-Forma Invoice in HKD</strong>. This simplifies school accounting and QEF auditing compared to direct USD billing.</p>
+                    </div>
+                    <div className="w-10 h-10 rounded-full bg-[#003366] text-white font-bold text-lg flex items-center justify-center z-10 shadow-lg hidden md:flex border-4 border-white">3</div>
+                    <div className="md:w-[45%]"></div>
+                  </div>
+
+                  {/* Step 4 */}
+                  <div className="relative flex flex-col md:flex-row items-center md:justify-between group">
+                    <div className="md:w-[45%] order-last md:order-first"></div>
+                    <div className="w-10 h-10 rounded-full bg-[#912424] text-white font-bold text-lg flex items-center justify-center z-10 shadow-lg hidden md:flex border-4 border-white">4</div>
+                    <div className="md:w-[45%] mb-4 md:mb-0 bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:border-[#003366] transition-colors z-10 relative">
+                      <h4 className="font-bold text-[#912424] text-lg">4. OU Assignment & Rollout</h4>
+                      <p className="text-sm text-slate-600 mt-2">Once purchased, assign licenses via <em>Directory {">"} Users</em> in Google Admin. Ensure licenses are strictly assigned to Staff / Users {">"}18 years old per policy.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 7: RESOURCES & COST */}
           {activeTab === 'resources' && (
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
               <div className="mb-10 border-l-8 border-green-600 pl-6 py-2">
                 <h3 className="text-3xl font-bold text-[#003366] mb-2 tracking-tight">Resources & Cost Analysis</h3>
-                <p className="text-slate-500 text-lg">Financial breakdown tailored for QEF funding optimization.</p>
+                <p className="text-slate-500 text-lg">Financial breakdown realigned with accurate HKD unit pricing for optimal QEF funding utilization.</p>
               </div>
 
               {/* License Strategy Box */}
@@ -429,13 +632,19 @@ const App = () => {
                   <ShieldCheck className="text-green-600" /> Proposed License Architecture
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="bg-white p-4 rounded-xl border-l-4 border-[#003366] shadow-sm">
-                    <div className="text-xl font-bold text-[#003366] mb-1">100 Premium Licenses</div>
+                  <div className="bg-white p-5 rounded-xl border-l-4 border-[#003366] shadow-sm">
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="text-xl font-bold text-[#003366]">100 Premium Licenses</div>
+                      <span className="bg-blue-100 text-[#003366] text-xs font-bold px-2 py-1 rounded">$375 HKD / yr</span>
+                    </div>
                     <div className="text-xs text-slate-500 uppercase tracking-wider mb-2">Teachers, Staff & IT Lab</div>
-                    <p className="text-sm text-slate-600">Enterprise-grade generative AI with strict data privacy walls. Required for curriculum development and automated grading. Costs estimated at $240 HKD per user/month.</p>
+                    <p className="text-sm text-slate-600">Enterprise-grade generative AI with strict data privacy walls. Required for curriculum development and automated grading.</p>
                   </div>
-                  <div className="bg-white p-4 rounded-xl border-l-4 border-slate-300 shadow-sm opacity-90">
-                    <div className="text-xl font-bold text-slate-700 mb-1">1,200 Free Licenses</div>
+                  <div className="bg-white p-5 rounded-xl border-l-4 border-slate-300 shadow-sm opacity-90">
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="text-xl font-bold text-slate-700">1,200 Free Licenses</div>
+                      <span className="bg-slate-100 text-slate-600 text-xs font-bold px-2 py-1 rounded">Free Tier</span>
+                    </div>
                     <div className="text-xs text-slate-500 uppercase tracking-wider mb-2">Student Body</div>
                     <p className="text-sm text-slate-600">Standard Google Workspace for Education Fundamentals. Safe-search enabled, foundation cloud tools, no premium generative AI cost incurred.</p>
                   </div>
@@ -490,20 +699,20 @@ const App = () => {
                       <td className="p-4 text-right text-slate-800">$10,000</td>
                     </tr>
                     
-                    {/* Software Licenses */}
+                    {/* Software Licenses - Updated Pricing */}
                     <tr className="border-b border-slate-100">
                       <td className="p-4">
-                        <span className="font-bold text-slate-800 block">Gemini Enterprise Licenses (Scaled Rollout)</span>
-                        <span className="text-xs text-slate-500">M1: $2.4k | M2: $6k | M3-4: $24k | M5-6: $48k</span>
+                        <span className="font-bold text-slate-800 block">Gemini Education Premium (100 Staff Licenses)</span>
+                        <span className="text-xs text-slate-500">100 Users @ $375 HKD / year (Annual Upfront).</span>
                       </td>
-                      <td className="p-4 text-sm text-slate-600">SaaS (6 Months)</td>
-                      <td className="p-4 text-right text-slate-800">$80,400</td>
+                      <td className="p-4 text-sm text-slate-600">SaaS (12 Months)</td>
+                      <td className="p-4 text-right text-slate-800">$37,500</td>
                     </tr>
 
                     {/* Total */}
                     <tr className="bg-slate-50 border-b-2 border-slate-200">
-                      <td className="p-4 font-bold text-[#003366] text-right" colSpan="2">6-Month Baseline Total:</td>
-                      <td className="p-4 text-right font-bold text-xl text-[#912424]">$115,400</td>
+                      <td className="p-4 font-bold text-[#003366] text-right" colSpan="2">Phase 1 Total Implementation Budget (QEF Claimable):</td>
+                      <td className="p-4 text-right font-bold text-xl text-[#912424]">$72,500</td>
                     </tr>
 
                     {/* Optional */}
@@ -521,6 +730,110 @@ const App = () => {
             </div>
           )}
 
+          {/* TAB 8: BUDGET MODELER (New Integration) */}
+          {activeTab === 'calculator' && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <div className="mb-10 border-l-8 border-[#C5A059] pl-6 py-2">
+                <h3 className="text-3xl font-bold text-[#003366] mb-2 tracking-tight">Interactive Budget Modeler</h3>
+                <p className="text-slate-500 text-lg">Calculate scaling license costs based on Tier and headcount requirements.</p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                {/* Controls Area */}
+                <div>
+                  <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-10 relative">
+                    {/* Tier Selection */}
+                    <div className="flex space-x-4">
+                      <button 
+                        onClick={() => setCalcTier('std')} 
+                        className={`flex-1 py-3 px-4 rounded-xl border-2 font-bold text-xs uppercase tracking-widest transition-all ${calcTier === 'std' ? 'border-[#912424] text-[#912424] bg-red-50' : 'border-slate-200 text-slate-400 hover:border-slate-300'}`}
+                      >
+                        Education Std<br/><span className="text-[10px] opacity-70 font-normal">($156/yr)</span>
+                      </button>
+                      <button 
+                        onClick={() => setCalcTier('prm')} 
+                        className={`flex-1 py-3 px-4 rounded-xl border-2 font-bold text-xs uppercase tracking-widest transition-all ${calcTier === 'prm' ? 'border-[#003366] text-[#003366] bg-blue-50' : 'border-slate-200 text-slate-400 hover:border-slate-300'}`}
+                      >
+                        Education Prm<br/><span className="text-[10px] opacity-70 font-normal">($375/yr)</span>
+                      </button>
+                    </div>
+
+                    {/* Sliders */}
+                    <div className="space-y-8">
+                      <div>
+                        <div className="flex justify-between items-center mb-4">
+                          <label className="text-sm font-bold text-[#003366]">Faculty / Staff Licenses</label>
+                          <span className="text-2xl font-bold text-[#003366]">{staffCount}</span>
+                        </div>
+                        <input 
+                          type="range" min="0" max="250" value={staffCount} 
+                          onChange={(e) => setStaffCount(parseInt(e.target.value))}
+                          className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#003366]" 
+                        />
+                      </div>
+
+                      <div>
+                        <div className="flex justify-between items-center mb-4">
+                          <label className="text-sm font-bold text-[#912424]">Student Licenses (Form 6 / 18+)</label>
+                          <span className="text-2xl font-bold text-[#912424]">{studentCount}</span>
+                        </div>
+                        <input 
+                          type="range" min="0" max="500" value={studentCount} 
+                          onChange={(e) => setStudentCount(parseInt(e.target.value))}
+                          className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-[#912424]" 
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-8 border-t border-slate-100">
+                      <div className="flex justify-between items-end">
+                        <div>
+                          <p className="text-[10px] uppercase font-bold text-slate-400 mb-1">Estimated Annual License Budget</p>
+                          <h4 className="text-5xl font-bold text-[#003366]">
+                            ${((staffCount * PRICING[calcTier]) + (studentCount * PRICING[calcTier])).toLocaleString()}
+                          </h4>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-slate-400 text-[10px] italic">Based on ~${PRICING[calcTier]} HKD/year<br/>standard market rate.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Visualization Area */}
+                <div className="space-y-6">
+                  <div className="bg-slate-50 p-10 rounded-2xl border border-slate-200 flex flex-col items-center justify-center min-h-[300px] shadow-inner">
+                    <h4 className="text-center font-bold text-[#003366] mb-8 uppercase tracking-widest text-xs">Expenditure Distribution</h4>
+                    <DonutChart 
+                      staffCost={staffCount * PRICING[calcTier]} 
+                      studentCost={studentCount * PRICING[calcTier]} 
+                    />
+                    <div className="flex gap-6 mt-8">
+                      <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-[#003366]"></div><span className="text-xs font-semibold text-slate-600">Staff Allocation</span></div>
+                      <div className="flex items-center gap-2"><div className="w-3 h-3 rounded-full bg-[#912424]"></div><span className="text-xs font-semibold text-slate-600">Student Allocation</span></div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-white border border-slate-200 rounded-xl p-6 text-center shadow-sm">
+                      <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Est. Monthly Cost</span>
+                      <span className="text-2xl font-bold text-[#003366]">
+                        ${Math.round(((staffCount * PRICING[calcTier]) + (studentCount * PRICING[calcTier])) / 12).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="bg-white border border-slate-200 rounded-xl p-6 text-center shadow-sm">
+                      <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Est. Cost Per Day</span>
+                      <span className="text-2xl font-bold text-[#003366]">
+                        ${Math.round(((staffCount * PRICING[calcTier]) + (studentCount * PRICING[calcTier])) / 365).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
         </main>
 
         {/* Executive Footer */}
@@ -530,7 +843,7 @@ const App = () => {
             <span className="text-xs font-semibold uppercase tracking-widest">St. Paul's College AI Strategy | 2024</span>
           </div>
           <div className="text-[10px] text-slate-400 font-mono">
-            REF: CONSULTANCY_PROPOSAL_SPC_V3.3
+            REF: CONSULTANCY_PROPOSAL_SPC_V4.0 (INTEGRATED)
           </div>
         </footer>
       </div>
